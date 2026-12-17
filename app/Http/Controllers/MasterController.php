@@ -8,6 +8,39 @@ use Response;
 
 class MasterController extends Controller
 {
+    public function getPassCandidate(Request $request)
+    {
+        try {
+            // kandidat yang masuk tahap Assessment Recruitment dan belum ada catatan
+            $personal = DB::select("SELECT b.* FROM recruitment_personal_information b
+                WHERE EXISTS (
+                    SELECT 1 FROM recruitment_flow_status a
+                    WHERE a.c_nik = b.c_nik
+                      AND a.c_step_name = 'Assessment Recruitment'
+                      AND a.c_note IS NULL
+                )");
+
+            $niks = array_column($personal, 'c_nik');
+
+            $assessment = empty($niks) ? [] : DB::table('recruitment_assessment_result')
+                ->whereIn('c_nik', $niks)->get();
+
+            $tpa = empty($niks) ? [] : DB::table('recruitment_flow_status')
+                ->select('c_nik', 'c_note')
+                ->where('c_step_name', 'Tes Potensial Akademik')
+                ->whereIn('c_nik', $niks)->get();
+
+            return response()->json([
+                'personal_information' => $personal,
+                'assesstment' => $assessment, // ejaan mengikuti yang dibaca miraidev
+                'tpa' => $tpa,
+            ], 200);
+        } catch (\Exception $e) {
+            \Log::error($e);
+            return response()->json(['error' => 'Gagal mengambil data'], 500);
+        }
+    }
+
     public function __construct()
     {
         date_default_timezone_set('Asia/Jakarta');
@@ -2510,7 +2543,7 @@ class MasterController extends Controller
         } 
     }
 
-    private function storeMoldingAttachment($attachment)
+    private function storeMoldingAttachment($attachment, $originalName = null)
     {
         if (empty($attachment)) {
             return null;
@@ -2522,8 +2555,7 @@ class MasterController extends Controller
         }
 
         if ($attachment instanceof \Illuminate\Http\UploadedFile) {
-            $extension = $attachment->getClientOriginalExtension();
-            $filename = \Illuminate\Support\Str::uuid() . ($extension ? '.' . $extension : '');
+            $filename = basename($attachment->getClientOriginalName());
             $attachment->move($directory, $filename);
             return $filename;
         }
@@ -2535,7 +2567,7 @@ class MasterController extends Controller
 
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
         $extension = \Symfony\Component\Mime\MimeTypes::getDefault()->getExtensions($mime)[0] ?? 'bin';
-        $filename = \Illuminate\Support\Str::uuid() . '.' . $extension;
+        $filename = $originalName ? basename($originalName) : \Illuminate\Support\Str::uuid() . '.' . $extension;
         file_put_contents($directory . DIRECTORY_SEPARATOR . $filename, $content);
 
         return $filename;
@@ -2575,7 +2607,7 @@ class MasterController extends Controller
         $data = $request->all();
 
         try {
-            $filename = $this->storeMoldingAttachment($data[0]['attachment'] ?? null);
+            $filename = $this->storeMoldingAttachment($data[0]['attachment'] ?? null, $data[0]['attachment_name'] ?? null);
 
             DB::connection('mysql_new')
             ->table('molding_receives')->insert([
@@ -2599,6 +2631,5 @@ class MasterController extends Controller
             return response()->json($response, $status);
         }
     }
-    
 
 }
