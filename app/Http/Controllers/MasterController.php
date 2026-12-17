@@ -2507,10 +2507,97 @@ class MasterController extends Controller
                 'error' => $e->getMessage(),
             ];
             return response()->json($response, $status);
+        } 
+    }
+
+    private function storeMoldingAttachment($attachment)
+    {
+        if (empty($attachment)) {
+            return null;
         }
 
-        
-        
+        $directory = public_path('workshop/molding/file_penerimaan');
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        if ($attachment instanceof \Illuminate\Http\UploadedFile) {
+            $extension = $attachment->getClientOriginalExtension();
+            $filename = \Illuminate\Support\Str::uuid() . ($extension ? '.' . $extension : '');
+            $attachment->move($directory, $filename);
+            return $filename;
+        }
+
+        $content = base64_decode(preg_replace('/^data:[^;]+;base64,/', '', $attachment), true);
+        if ($content === false) {
+            throw new \Exception('Attachment is not a valid base64 file');
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
+        $extension = \Symfony\Component\Mime\MimeTypes::getDefault()->getExtensions($mime)[0] ?? 'bin';
+        $filename = \Illuminate\Support\Str::uuid() . '.' . $extension;
+        file_put_contents($directory . DIRECTORY_SEPARATOR . $filename, $content);
+
+        return $filename;
+    }
+
+    public function fetchPengirimanMoldingAttachment($filenames)
+    {
+        $names = array_filter(array_map('trim', explode(',', $filenames)));
+        if (!$names) {
+            return response()->json(['status' => false, 'message' => 'Filename is required'], 400);
+        }
+
+        $files = [];
+        $notFound = [];
+        foreach ($names as $name) {
+            $path = public_path('workshop/molding/file_penerimaan/' . $name);
+            if (basename($name) !== $name || !is_file($path)) {
+                $notFound[] = $name;
+                continue;
+            }
+
+            $files[] = [
+                'filename' => $name,
+                'mime_type' => (new \finfo(FILEINFO_MIME_TYPE))->file($path),
+                'base64' => base64_encode(file_get_contents($path)),
+            ];
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $files,
+            'not_found' => $notFound,
+        ]);
+    }
+
+    function inputPengirimanMolding(Request $request) {
+        $data = $request->all();
+
+        try {
+            $filename = $this->storeMoldingAttachment($data[0]['attachment'] ?? null);
+
+            DB::connection('mysql_new')
+            ->table('molding_receives')->insert([
+                'fixed_asset_number' => $data[0]['fixed_asset_number'],
+                'molding_name' => $data[0]['molding_name'],
+                'send_date' => $data[0]['send_date'],
+                'attachment' => $filename,
+                'created_by' => $data[0]['created_by'],
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Pengiriman Molding input successfully'
+            ]);
+        } catch (\Exception $e) {
+            $status = 401;
+            $response = [
+                'error' => $e->getMessage(),
+            ];
+            return response()->json($response, $status);
+        }
     }
     
 

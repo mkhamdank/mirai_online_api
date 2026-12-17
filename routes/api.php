@@ -100,6 +100,7 @@ Route::middleware('auth:sanctum')->get('/fetch/molding_history_shot', 'App\Http\
 Route::middleware('auth:sanctum')->get('/fetch/molding_history_check', 'App\Http\Controllers\MasterController@fetchMoldingHistoryCheck');
 Route::middleware('auth:sanctum')->get('/fetch/molding_history_fail', 'App\Http\Controllers\MasterController@fetchMoldingHistoryFail');
 Route::middleware('auth:sanctum')->get('/fetch/molding_report/{form_number}', 'App\Http\Controllers\MasterController@fetchMoldingReport');
+Route::middleware('auth:sanctum')->get('/fetch/molding_approval/{form_number}', 'App\Http\Controllers\MasterController@fetchMoldingApproval');
 Route::middleware('auth:sanctum')->get('/fetch/molding_monitoring', 'App\Http\Controllers\MasterController@fetchMoldingMonitoring');
 
 Route::middleware('auth:sanctum')->post('/input/images', 'App\Http\Controllers\MasterController@insertImages');
@@ -118,3 +119,6 @@ Route::middleware('auth:sanctum')->get('/fetch/driver_rent', 'App\Http\Controlle
 Route::middleware('auth:sanctum')->get('/fetch/driver_request_gasoline', 'App\Http\Controllers\MasterController@fetchDriverRequestGasoline');
 
 Route::middleware('auth:sanctum')->post('/input/daily_management', 'App\Http\Controllers\MasterController@inputDailyManagement');
+
+Route::middleware('auth:sanctum')->post('/input/pengiriman_molding', 'App\Http\Controllers\MasterController@inputPengirimanMolding');
+Route::middleware('auth:sanctum')->get('/fetch/pengiriman_molding_attachment/{filenames}', 'App\Http\Controllers\MasterController@fetchPengirimanMoldingAttachment');
