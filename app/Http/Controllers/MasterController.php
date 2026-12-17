@@ -2634,4 +2634,26 @@ class MasterController extends Controller
         }
     }
 
+    function fetchTanggalPenerimaanMolding(Request $request) {
+        try {
+            $dates = DB::connection('mysql_new')
+                ->table('molding_receives')
+                ->where('fixed_asset_number', $request->fixed_asset_number)
+                ->select('receive_date')
+                ->orderBy('receive_date', 'desc')
+                ->pluck('receive_date');
+
+            return response()->json([
+                'status' => true,
+                'data' => $dates,
+            ]);
+        } catch (\Exception $e) {
+            $status = 401;
+            $response = [
+                'error' => $e->getMessage(),
+            ];
+            return response()->json($response, $status);
+        }
+    }
+
 }

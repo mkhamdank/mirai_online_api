@@ -23,6 +23,7 @@ Route::post('/login', 'App\Http\Controllers\LoginController@store');
 // CONTROL VENDOR EQ
 Route::middleware('auth:sanctum')->get('/fetch/plan_delivery', 'App\Http\Controllers\MasterController@fetchPlanDelivery');
 Route::middleware('auth:sanctum')->get('/fetch/data_qa', 'App\Http\Controllers\MasterController@fetchDataQA');
+Route::middleware('auth:sanctum')->get('/fetch/pass_candidate', 'App\Http\Controllers\MasterController@getPassCandidate');
 Route::middleware('auth:sanctum')->post('/update/sync', 'App\Http\Controllers\MasterController@updateTableSync');
 Route::middleware('auth:sanctum')->get('/generate_stock_policy', 'App\Http\Controllers\MasterController@generateStockPolicy');
 Route::middleware('auth:sanctum')->get('/get_data_molding', 'App\Http\Controllers\MasterController@getAuditMolding');
@@ -122,3 +123,4 @@ Route::middleware('auth:sanctum')->post('/input/daily_management', 'App\Http\Con
 
 Route::middleware('auth:sanctum')->post('/input/pengiriman_molding', 'App\Http\Controllers\MasterController@inputPengirimanMolding');
 Route::middleware('auth:sanctum')->get('/fetch/pengiriman_molding_attachment/{filenames}', 'App\Http\Controllers\MasterController@fetchPengirimanMoldingAttachment');
+Route::middleware('auth:sanctum')->get('/fetch/tanggal_penerimaan_molding', 'App\Http\Controllers\MasterController@fetchTanggalPenerimaanMolding');
