@@ -2543,7 +2543,7 @@ class MasterController extends Controller
         } 
     }
 
-    private function storeMoldingAttachment($attachment, $originalName = null)
+    private function storeMoldingAttachment($attachment, $baseName)
     {
         if (empty($attachment)) {
             return null;
@@ -2555,7 +2555,8 @@ class MasterController extends Controller
         }
 
         if ($attachment instanceof \Illuminate\Http\UploadedFile) {
-            $filename = basename($attachment->getClientOriginalName());
+            $extension = $attachment->getClientOriginalExtension();
+            $filename = $baseName . ($extension ? '.' . $extension : '');
             $attachment->move($directory, $filename);
             return $filename;
         }
@@ -2567,7 +2568,7 @@ class MasterController extends Controller
 
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
         $extension = \Symfony\Component\Mime\MimeTypes::getDefault()->getExtensions($mime)[0] ?? 'bin';
-        $filename = $originalName ? basename($originalName) : \Illuminate\Support\Str::uuid() . '.' . $extension;
+        $filename = $baseName . '.' . $extension;
         file_put_contents($directory . DIRECTORY_SEPARATOR . $filename, $content);
 
         return $filename;
@@ -2607,7 +2608,8 @@ class MasterController extends Controller
         $data = $request->all();
 
         try {
-            $filename = $this->storeMoldingAttachment($data[0]['attachment'] ?? null, $data[0]['attachment_name'] ?? null);
+            $baseName = $data[0]['fixed_asset_number'] . '_' . date('Y-m-d', strtotime($data[0]['send_date']));
+            $filename = $this->storeMoldingAttachment($data[0]['attachment'] ?? null, $baseName);
 
             DB::connection('mysql_new')
             ->table('molding_receives')->insert([
