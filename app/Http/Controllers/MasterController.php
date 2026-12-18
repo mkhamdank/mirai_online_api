@@ -2656,4 +2656,50 @@ class MasterController extends Controller
         }
     }
 
+    function fetchPengirimanMoldingkeYMPI(Request $request) {
+        try {
+            $shipments = DB::connection('mysql_new')
+                ->table('molding_sends')
+                ->where('fixed_asset_number', $request->fixed_asset_number)
+                ->select('document', 'tgl_pengiriman', 'status')
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return response()->json([
+                'status' => true,
+                'data' => $shipments,
+            ]);
+        } catch (\Exception $e) {
+            $status = 401;
+            $response = [
+                'error' => $e->getMessage(),
+            ];
+            return response()->json($response, $status);
+        }
+    }
+
+    function approvalPengirimanMolding(Request $request) {
+        try {
+            DB::connection('mysql_new')
+                ->table('molding_sends')
+                ->where('fixed_asset_number', $request->fixed_asset_number)
+                ->update([
+                    'status' => $request->status,
+                    'comment' => $request->comment,
+                    'approved_by' => $request->approved_by,
+                    'approved_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Approval updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            $status = 401;
+            $response = [
+                'error' => $e->getMessage(),
+            ];
+            return response()->json($response, $status);
+        }
+    }
 }

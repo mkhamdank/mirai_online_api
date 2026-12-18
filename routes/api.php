@@ -124,3 +124,5 @@ Route::middleware('auth:sanctum')->post('/input/daily_management', 'App\Http\Con
 Route::middleware('auth:sanctum')->post('/input/pengiriman_molding', 'App\Http\Controllers\MasterController@inputPengirimanMolding');
 Route::middleware('auth:sanctum')->get('/fetch/pengiriman_molding_attachment/{filenames}', 'App\Http\Controllers\MasterController@fetchPengirimanMoldingAttachment');
 Route::middleware('auth:sanctum')->get('/fetch/tanggal_penerimaan_molding', 'App\Http\Controllers\MasterController@fetchTanggalPenerimaanMolding');
+Route::middleware('auth:sanctum')->get('/fetch/pengiriman_molding_ke_ympi', 'App\Http\Controllers\MasterController@fetchPengirimanMoldingkeYMPI');
+Route::middleware('auth:sanctum')->post('/input/approval/pengiriman_molding_approval', 'App\Http\Controllers\MasterController@approvalPengirimanMolding');
