@@ -2702,4 +2702,25 @@ class MasterController extends Controller
             return response()->json($response, $status);
         }
     }
+
+    public function fetchPropertyReceiptMolding($filename)
+    {
+        $filename = trim($filename);
+        $path = public_path('workshop/molding/property_receipt/' . $filename);
+        if (basename($filename) !== $filename || !is_file($path)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'filename' => $filename,
+                'mime_type' => (new \finfo(FILEINFO_MIME_TYPE))->file($path),
+                'base64' => base64_encode(file_get_contents($path)),
+            ],
+        ]);
+    }
 }
